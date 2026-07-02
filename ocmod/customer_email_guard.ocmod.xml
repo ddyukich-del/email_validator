@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<modification>
+  <name>Customer Email Guard: RU/RF whitelist validation</name>
+  <code>customer_email_guard_email_validation</code>
+  <version>1.0.2</version>
+  <author>AK / ChatGPT</author>
+  <link></link>
+
+  <file path="catalog/controller/account/register.php|catalog/controller/account/edit.php">
+    <operation error="abort">
+      <search><![CDATA[namespace Opencart\Catalog\Controller\Account;]]></search>
+      <add position="replace"><![CDATA[namespace Opencart\Catalog\Controller\Extension\Ocmod\Account;]]></add>
+    </operation>
+  </file>
+
+  <file path="catalog/controller/checkout/register.php">
+    <operation error="abort">
+      <search><![CDATA[namespace Opencart\Catalog\Controller\Checkout;]]></search>
+      <add position="replace"><![CDATA[namespace Opencart\Catalog\Controller\Extension\Ocmod\Checkout;]]></add>
+    </operation>
+  </file>
+
+  <file path="catalog/controller/api/customer.php">
+    <operation error="abort">
+      <search regex="true" limit="1"><![CDATA[~namespace\s+Opencart\\[Cc]atalog\\[Cc]ontroller\\[Aa]pi;~]]></search>
+      <add><![CDATA[namespace Opencart\Catalog\Controller\Extension\Ocmod\Api;]]></add>
+    </operation>
+  </file>
+
+  <file path="admin/controller/customer/customer.php">
+    <operation error="abort">
+      <search><![CDATA[namespace Opencart\Admin\Controller\Customer;]]></search>
+      <add position="replace"><![CDATA[namespace Opencart\Admin\Controller\Extension\Ocmod\Customer;]]></add>
+    </operation>
+  </file>
+
+  <file path="catalog/controller/account/register.php|catalog/controller/account/edit.php|catalog/controller/checkout/register.php">
+    <operation error="abort">
+      <search regex="true" limit="1"><![CDATA[~if \(!oc_validate_email\(\$this->request->post\['email'\]\)\) \{\s+\$json\['error'\]\['email'\] = \$this->language->get\('error_email'\);\s+\}~]]></search>
+      <add><![CDATA[if (!oc_validate_email($this->request->post['email'])) {
+				$json['error']['email'] = $this->language->get('error_email');
+			}
+
+			if (empty($json['error']['email'])) {
+				$customer_email_guard_file = DIR_EXTENSION . 'customer_email_guard/system/library/customer_email_guard.php';
+
+				if (is_file($customer_email_guard_file)) {
+					require_once($customer_email_guard_file);
+
+					$customer_email_guard = new \CustomerEmailGuard\EmailGuard($this->config);
+					$customer_email_guard_error = $customer_email_guard->validate((string)$this->request->post['email']);
+
+					if ($customer_email_guard_error !== '') {
+						$json['error']['email'] = $customer_email_guard_error;
+						$json['error']['warning'] = $customer_email_guard_error;
+					}
+				}
+			}]]></add>
+    </operation>
+  </file>
+
+  <file path="catalog/controller/api/customer.php">
+    <operation error="abort">
+      <search regex="true" limit="1"><![CDATA[~if \(!oc_validate_email\(\$this->request->post\['email'\]\)\) \{\s+\$output\['error'\]\['email'\] = \$this->language->get\('error_email'\);\s+\}~]]></search>
+      <add><![CDATA[if (!oc_validate_email($this->request->post['email'])) {
+			$output['error']['email'] = $this->language->get('error_email');
+		}
+
+		if (empty($output['error']['email'])) {
+			$customer_email_guard_file = DIR_EXTENSION . 'customer_email_guard/system/library/customer_email_guard.php';
+
+			if (is_file($customer_email_guard_file)) {
+				require_once($customer_email_guard_file);
+
+				$customer_email_guard = new \CustomerEmailGuard\EmailGuard($this->config);
+				$customer_email_guard_error = $customer_email_guard->validate((string)$this->request->post['email']);
+
+				if ($customer_email_guard_error !== '') {
+					$output['error']['email'] = $customer_email_guard_error;
+					$output['error']['warning'] = $customer_email_guard_error;
+				}
+			}
+		}]]></add>
+    </operation>
+  </file>
+
+  <file path="admin/controller/customer/customer.php">
+    <operation error="abort">
+      <search regex="true" limit="1"><![CDATA[~if \(!oc_validate_email\(\$this->request->post\['email'\]\)\) \{\s+\$json\['error'\]\['email'\] = \$this->language->get\('error_email'\);\s+\}~]]></search>
+      <add><![CDATA[if (!oc_validate_email($this->request->post['email'])) {
+			$json['error']['email'] = $this->language->get('error_email');
+		}
+
+		if (empty($json['error']['email'])) {
+			$customer_email_guard_file = DIR_EXTENSION . 'customer_email_guard/system/library/customer_email_guard.php';
+
+			if (is_file($customer_email_guard_file)) {
+				require_once($customer_email_guard_file);
+
+				$customer_email_guard = new \CustomerEmailGuard\EmailGuard($this->config);
+				$customer_email_guard_error = $customer_email_guard->validate((string)$this->request->post['email']);
+
+				if ($customer_email_guard_error !== '') {
+					$json['error']['email'] = $customer_email_guard_error;
+					$json['error']['warning'] = $customer_email_guard_error;
+				}
+			}
+		}]]></add>
+    </operation>
+  </file>
+
+  <file path="catalog/controller/account/forgotten.php">
+    <operation error="abort">
+      <search><![CDATA[namespace Opencart\Catalog\Controller\Account;]]></search>
+      <add position="replace"><![CDATA[namespace Opencart\Catalog\Controller\Extension\Ocmod\Account;]]></add>
+    </operation>
+    <operation error="abort">
+      <search regex="true" limit="1"><![CDATA[~if \(!\$json\) \{\s+\$this->model_account_customer->editCode\(\$this->request->post\['email'\], oc_token\(40\)\);~]]></search>
+      <add><![CDATA[if (!$json) {
+			$customer_email_guard_file = DIR_EXTENSION . 'customer_email_guard/system/library/customer_email_guard.php';
+
+			if (is_file($customer_email_guard_file)) {
+				require_once($customer_email_guard_file);
+
+				$customer_email_guard = new \CustomerEmailGuard\EmailGuard($this->config);
+				$customer_email_guard_error = $customer_email_guard->validate((string)$this->request->post['email']);
+
+				if ($customer_email_guard_error !== '') {
+					$json['error'] = $customer_email_guard_error;
+				}
+			}
+		}
+
+		if (!$json) {
+			$this->model_account_customer->editCode($this->request->post['email'], oc_token(40));]]></add>
+    </operation>
+  </file>
+</modification>
