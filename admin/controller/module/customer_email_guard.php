@@ -175,7 +175,7 @@ class CustomerEmailGuard extends \Opencart\System\Engine\Controller {
             'name' => 'Customer Email Guard: RU/RF whitelist validation',
             'description' => 'Adds strict .ru/.рф email domain validation to customer registration, checkout registration, account edit and API customer data.',
             'code' => self::MODIFICATION_CODE,
-            'author' => 'AK / ChatGPT',
+            'author' => 'Denis K',
             'version' => '1.0.2',
             'link' => '',
             'xml' => $xml,

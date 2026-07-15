@@ -5,6 +5,6 @@
   "description": "Strict customer email validation: only Russian .ru and .рф domains, with optional whitelist inside Russian domains.",
   "code": "customer_email_guard",
   "version": "1.0.2",
-  "author": "AK / ChatGPT",
+  "author": "Denis K",
   "link": "https://www.opencart.com"
 }

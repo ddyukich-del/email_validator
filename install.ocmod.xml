@@ -3,7 +3,7 @@
   <name>Customer Email Guard: RU/RF whitelist validation</name>
   <code>customer_email_guard_email_validation</code>
   <version>1.0.2</version>
-  <author>AK / ChatGPT</author>
+  <author>Denis K</author>
   <link></link>
 
   <file path="catalog/controller/account/register.php|catalog/controller/account/edit.php">
